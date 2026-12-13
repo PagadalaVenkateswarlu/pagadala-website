@@ -9,6 +9,7 @@ The site includes [`/privacy`](./app/privacy/page.tsx) and [`/terms`](./app/term
 - Server-rendered portfolio with public Supabase projects, roadmap, and document metadata.
 - Dedicated technical deep dives for featured projects, with architecture and technology details.
 - GitHub repositories fetched server-side and cached for one hour.
+- Persistent light/dark themes and an accessible page scroll-progress indicator.
 - Contact inquiries validated with Zod, database constraints, a per-email rate limit, a submission reference, and optional Resend notifications.
 - Protected admin area for featured projects, roadmap items, documents, and inquiries.
 - Supabase Storage uploads restricted to PDFs and Markdown up to 10 MB.

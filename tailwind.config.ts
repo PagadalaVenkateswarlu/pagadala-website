@@ -5,10 +5,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#090D16",
-        panel: "#111827",
-        line: "#1F2937",
-        accent: "#3B82F6",
+        canvas: "var(--canvas)",
+        panel: "var(--panel)",
+        line: "var(--line)",
+        accent: "var(--accent)",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "sans-serif"],

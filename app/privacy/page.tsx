@@ -29,7 +29,7 @@ export default function PrivacyPage() {
       <p>Documents published in the vault are intentionally public. Do not upload or send information that should remain confidential through a public document or inquiry.</p>
 
       <h2>Cookies, logs, and security</h2>
-      <p>The public portfolio does not intentionally use advertising or analytics trackers. Supabase authentication cookies are used for the protected admin area. Hosting and security providers may process technical request information, such as IP addresses and browser details, in their server logs. The site uses HTTPS in production and applies security headers, but no internet transmission or storage method can be guaranteed completely secure.</p>
+      <p>The public portfolio does not intentionally use advertising or analytics trackers. A first-party cookie stores your light/dark appearance preference. Supabase authentication cookies are used for the protected admin area. Hosting and security providers may process technical request information, such as IP addresses and browser details, in their server logs. The site uses HTTPS in production and applies security headers, but no internet transmission or storage method can be guaranteed completely secure.</p>
 
       <h2>Retention and your choices</h2>
       <p>Inquiry information is kept in the portfolio database while it is needed to manage and respond to requests. You may request access, correction, or deletion where applicable by emailing <a href="mailto:venkat.python23@gmail.com">venkat.python23@gmail.com</a>. I will review and handle the request, subject to legal or operational requirements.</p>

@@ -4,6 +4,22 @@
 
 :root {
   color-scheme: dark;
+  --canvas: #090d16;
+  --panel: #111827;
+  --line: #1f2937;
+  --text: #e5e7eb;
+  --input: #0b111d;
+  --accent: #3b82f6;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f3f6fb;
+  --panel: #ffffff;
+  --line: #dce4ef;
+  --text: #0f172a;
+  --input: #ffffff;
+  --accent: #2563eb;
 }
 
 * {
@@ -16,8 +32,8 @@ html {
 }
 
 body {
-  background: #090d16;
-  color: #e5e7eb;
+  background: var(--canvas);
+  color: var(--text);
   font-feature-settings: "ss01" on, "cv11" on;
 }
 
@@ -41,7 +57,9 @@ body {
 }
 
 .input {
-  @apply w-full rounded-xl border border-line bg-[#0b111d] px-4 py-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20;
+  @apply w-full rounded-xl border border-line px-4 py-3 text-sm outline-none transition placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20;
+  background-color: var(--input);
+  color: var(--text);
 }
 
 .button-primary {
@@ -66,4 +84,53 @@ body {
 
 .legal-copy a {
   @apply text-blue-300 underline decoration-blue-400/30 underline-offset-4 hover:text-blue-200;
+}
+
+.theme-toggle {
+  @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-white/[0.03] text-slate-400 transition hover:border-blue-500/40 hover:text-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50;
+}
+
+:root[data-theme="light"] .text-white {
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .text-slate-100 {
+  color: #1e293b;
+}
+
+:root[data-theme="light"] .text-slate-200 {
+  color: #334155;
+}
+
+:root[data-theme="light"] .text-slate-300,
+:root[data-theme="light"] .text-slate-400 {
+  color: #475569;
+}
+
+:root[data-theme="light"] .text-slate-500,
+:root[data-theme="light"] .text-slate-600 {
+  color: #64748b;
+}
+
+:root[data-theme="light"] .text-blue-200 {
+  color: #1e40af;
+}
+
+:root[data-theme="light"] .text-blue-300,
+:root[data-theme="light"] .text-blue-400 {
+  color: #1d4ed8;
+}
+
+:root[data-theme="light"] .text-emerald-300,
+:root[data-theme="light"] .text-emerald-400 {
+  color: #047857;
+}
+
+:root[data-theme="light"] .text-amber-200,
+:root[data-theme="light"] .text-amber-300 {
+  color: #92400e;
+}
+
+:root[data-theme="light"] .text-rose-300 {
+  color: #be123c;
 }

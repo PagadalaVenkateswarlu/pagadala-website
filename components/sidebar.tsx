@@ -22,7 +22,7 @@ const links = [
 export function Sidebar() {
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-line bg-[#0b101a] px-5 py-7 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-line bg-panel px-5 py-7 lg:flex">
         <Link href="/" className="flex items-center gap-3 px-2">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-500/15 text-sm font-bold text-blue-300 ring-1 ring-blue-400/20">
             VP
@@ -68,7 +68,7 @@ export function Sidebar() {
           </Link>
         </div>
       </aside>
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-[#090d16]/90 px-5 py-3 backdrop-blur-xl lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-canvas/90 pl-5 pr-16 py-3 backdrop-blur-xl lg:hidden">
         <Link href="/" className="flex items-center gap-2.5 font-semibold text-white">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-500/15 text-xs text-blue-300">VP</span>
           Pagadala&apos;s

@@ -223,8 +223,8 @@ export function AdminDashboard({
 
   return (
     <main className="min-h-screen">
-      <header className="border-b border-line bg-[#0b101a]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
+      <header className="border-b border-line bg-panel">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 pl-5 pr-16 py-4 sm:px-8 sm:pr-20">
           <div><Link href="/" className="inline-flex items-center gap-2 text-xs text-slate-500 hover:text-white"><ArrowLeft size={13} /> Portfolio</Link><h1 className="mt-1 text-lg font-semibold text-white">Admin workspace</h1></div>
           <div className="flex items-center gap-3"><span className="hidden text-xs text-slate-500 sm:block">{email}</span><button onClick={signOut} className="button-secondary !px-3 !py-2 text-xs"><LogOut size={14} /> Sign out</button></div>
         </div>
