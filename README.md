@@ -76,4 +76,4 @@ npm run build
 - Public document metadata and objects are intentionally readable; writes/removals are admin-only.
 - Contact inserts are validated in the API and database, and capped at five per email address per hour. This is a per-email abuse control, not a substitute for edge/network-level bot protection.
 - External links use `noopener noreferrer`. User-provided text is rendered as text; no raw HTML rendering is used.
-- A per-response nonce-based CSP is set in `middleware.ts`; this lets Next.js nonce its hydration scripts without allowing arbitrary inline scripts. Other security response headers are configured in `next.config.mjs`.
+- A per-response nonce-based CSP is set in `middleware.ts`; this lets Next.js nonce its hydration scripts without allowing arbitrary inline scripts in production. Development alone enables the eval/inline-style support required by the Next.js dev runtime. Other security response headers are configured in `next.config.mjs`.
