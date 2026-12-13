@@ -27,7 +27,7 @@ export default function TermsPage() {
       <p>To the extent permitted by applicable law, Venkat Pagadala is not responsible for indirect or consequential loss resulting from use of this informational portfolio or reliance on its content. Nothing in these terms excludes rights or liability that cannot legally be excluded.</p>
 
       <h2>Changes and contact</h2>
-      <p>These terms may be updated as the site changes. The date above identifies the latest revision. Questions about these terms may be sent to <a href="mailto:venkat.python23@gmail.com">venkat.python23@gmail.com</a>.</p>
+      <p>These terms may be updated as the site changes. The date above identifies the latest revision. Questions about these terms may be sent to <a href="mailto:Pagadalavenkateswarareddy97@gmail.com">Pagadalavenkateswarareddy97@gmail.com</a>.</p>
     </LegalPageShell>
   );
 }

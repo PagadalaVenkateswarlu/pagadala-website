@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 export function LoginForm() {
@@ -21,16 +22,6 @@ export function LoginForm() {
         password: String(values.get("password")),
       });
       if (authError) throw authError;
-      const { data } = await supabase.auth.getUser();
-      const expectedEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL?.toLowerCase();
-      if (!data.user || !expectedEmail || data.user.email?.toLowerCase() !== expectedEmail) {
-        await supabase.auth.signOut();
-        throw new Error("This account is not authorized to access the portfolio admin.");
-      }
-      if (data.user.app_metadata.role !== "admin") {
-        await supabase.auth.signOut();
-        throw new Error("Admin role is not enabled for this account.");
-      }
       router.replace("/admin");
       router.refresh();
     } catch (loginError) {
@@ -44,6 +35,7 @@ export function LoginForm() {
     <form onSubmit={submit} className="mt-6 space-y-4">
       <label className="block space-y-2 text-xs font-medium text-slate-400">Email<input className="input" type="email" name="email" required autoComplete="username" /></label>
       <label className="block space-y-2 text-xs font-medium text-slate-400">Password<input className="input" type="password" name="password" required autoComplete="current-password" /></label>
+      <div className="-mt-2 text-right"><Link href="/admin/forgot-password" className="text-xs text-blue-300 hover:text-blue-200">Forgot password?</Link></div>
       {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
       <button disabled={busy} className="button-primary w-full">{busy ? "Signing in…" : "Sign in securely"}</button>
     </form>

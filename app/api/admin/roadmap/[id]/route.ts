@@ -5,8 +5,9 @@ type RouteContext = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, { params }: RouteContext) {
   const { id } = await params;
-  const { supabase, user } = await getAdminClient();
-  if (!user) return jsonError("Admin access required.", 401);
+  const { supabase, user, isAdmin } = await getAdminClient();
+  if (!user) return jsonError("Authentication required.", 401);
+  if (!isAdmin) return jsonError("Admin access required.", 403);
   const body: unknown = await request.json().catch(() => null);
   const parsed = roadmapSchema.safeParse(body);
   if (!parsed.success) return jsonError("Roadmap details are invalid.", 400);
@@ -17,8 +18,9 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
 export async function DELETE(_request: Request, { params }: RouteContext) {
   const { id } = await params;
-  const { supabase, user } = await getAdminClient();
-  if (!user) return jsonError("Admin access required.", 401);
+  const { supabase, user, isAdmin } = await getAdminClient();
+  if (!user) return jsonError("Authentication required.", 401);
+  if (!isAdmin) return jsonError("Admin access required.", 403);
   const { error } = await supabase.from("upcoming_projects").delete().eq("id", id);
   if (error) return jsonError(error.message, 400);
   return Response.json({ ok: true });

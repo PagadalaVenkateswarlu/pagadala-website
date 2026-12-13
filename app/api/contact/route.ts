@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { inquirySchema } from "@/lib/schemas";
+import { getSupabaseConfig } from "@/lib/supabase/config";
 
 export async function POST(request: Request) {
   let input: unknown;
@@ -14,10 +15,12 @@ export async function POST(request: Request) {
     return Response.json({ error: "Please check your contact details and message." }, { status: 400 });
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const { url, key } = getSupabaseConfig();
   if (!url || !key) {
-    return Response.json({ error: "Contact form is not configured yet." }, { status: 503 });
+    return Response.json({
+      code: "CONTACT_NOT_CONFIGURED",
+      error: "The contact service is temporarily unavailable. No inquiry was saved.",
+    }, { status: 503 });
   }
   const supabase = createClient(url, key, {
     auth: { autoRefreshToken: false, persistSession: false },
@@ -54,6 +57,10 @@ export async function POST(request: Request) {
           text: [
             `Name: ${parsed.data.name}`,
             `Email: ${parsed.data.email}`,
+            `Phone: ${parsed.data.phone ?? "Not provided"}`,
+            `Company: ${parsed.data.company ?? "Not provided"}`,
+            `Business stage: ${parsed.data.business_stage ?? "Not provided"}`,
+            `Service interest: ${parsed.data.service_interest}`,
             `Project: ${parsed.data.selected_project}`,
             "",
             parsed.data.message,

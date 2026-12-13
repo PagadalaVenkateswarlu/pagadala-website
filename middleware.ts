@@ -1,5 +1,12 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getSupabaseConfig } from "@/lib/supabase/config";
+
+const publicAdminPaths = new Set([
+  "/admin/login",
+  "/admin/forgot-password",
+  "/admin/reset-password",
+]);
 
 export async function middleware(request: NextRequest) {
   const nonce = crypto.randomUUID();
@@ -26,12 +33,11 @@ export async function middleware(request: NextRequest) {
   };
   let response = withCsp(NextResponse.next({ request: { headers: requestHeaders } }));
 
-  if (!request.nextUrl.pathname.startsWith("/admin") || request.nextUrl.pathname === "/admin/login") {
+  if (!request.nextUrl.pathname.startsWith("/admin") || publicAdminPaths.has(request.nextUrl.pathname)) {
     return response;
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const { url, key } = getSupabaseConfig();
   if (!url || !key) {
     return withCsp(NextResponse.redirect(new URL("/admin/login?setup=supabase", request.url)));
   }
@@ -49,13 +55,7 @@ export async function middleware(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const adminEmail = process.env.ADMIN_EMAIL?.toLowerCase();
-  if (
-    !user ||
-    !adminEmail ||
-    user.email?.toLowerCase() !== adminEmail ||
-    user.app_metadata.role !== "admin"
-  ) {
+  if (!user) {
     const login = new URL("/admin/login", request.url);
     login.searchParams.set("next", request.nextUrl.pathname);
     return withCsp(NextResponse.redirect(login));

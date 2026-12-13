@@ -5,14 +5,20 @@ import { ArrowRight, CheckCircle2, LoaderCircle } from "lucide-react";
 
 export function ContactForm({
   projects,
+  repositories,
   initialSelectedProject,
 }: {
   projects: { id: string; title: string }[];
+  repositories: { id: number; name: string; full_name: string }[];
   initialSelectedProject: string;
 }) {
   const [selectedProject, setSelectedProject] = useState(initialSelectedProject);
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const [result, setResult] = useState<{
+    ok: boolean;
+    message: string;
+    showGithubFallback?: boolean;
+  } | null>(null);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -20,7 +26,8 @@ export function ContactForm({
     setResult(null);
     const form = event.currentTarget;
     const values = new FormData(form);
-    const selected = projects.find((project) => project.id === selectedProject);
+    const selectedProjectOption = projects.find((project) => project.id === selectedProject);
+    const selectedRepository = repositories.find((repository) => `github:${repository.id}` === selectedProject);
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -28,16 +35,32 @@ export function ContactForm({
         body: JSON.stringify({
           name: values.get("name"),
           email: values.get("email"),
-          selected_project: selected?.title ?? values.get("selected_project"),
+          phone: String(values.get("phone") ?? "").trim() || null,
+          company: String(values.get("company") ?? "").trim() || null,
+          business_stage: values.get("business_stage") || null,
+          service_interest: values.get("service_interest"),
+          selected_project: selectedRepository?.full_name
+            ?? selectedProjectOption?.title
+            ?? values.get("selected_project"),
           message: values.get("message"),
         }),
       });
       const payload = (await response.json()) as {
+        code?: string;
         error?: string;
         reference?: string;
         notificationWarning?: string | null;
       };
-      if (!response.ok) throw new Error(payload.error ?? "Your message could not be sent.");
+      if (!response.ok) {
+        setResult({
+          ok: false,
+          message: payload.code === "CONTACT_NOT_CONFIGURED"
+            ? "The contact form is temporarily unavailable. Your message was not sent."
+            : payload.error ?? "Your message could not be sent.",
+          showGithubFallback: response.status >= 500,
+        });
+        return;
+      }
       form.reset();
       setSelectedProject("");
       setResult({
@@ -51,6 +74,7 @@ export function ContactForm({
       setResult({
         ok: false,
         message: error instanceof Error ? error.message : "Your message could not be sent.",
+        showGithubFallback: true,
       });
     } finally {
       setBusy(false);
@@ -61,12 +85,45 @@ export function ContactForm({
     <form onSubmit={submit} className="panel space-y-4 p-5 sm:p-6">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-2 text-xs font-medium text-slate-400">
-          Your name
+          Full name <span className="text-rose-400">*</span>
           <input className="input" name="name" autoComplete="name" minLength={2} maxLength={100} required placeholder="Alex Morgan" />
         </label>
         <label className="space-y-2 text-xs font-medium text-slate-400">
-          Email address
-          <input className="input" name="email" type="email" autoComplete="email" maxLength={254} required placeholder="alex@company.com" />
+          Work email <span className="text-rose-400">*</span>
+          <input className="input" name="email" type="email" autoComplete="email" maxLength={254} required placeholder="you@company.com" />
+        </label>
+        <label className="space-y-2 text-xs font-medium text-slate-400">
+          Contact number <span className="font-normal text-slate-500">(optional)</span>
+          <input className="input" name="phone" type="tel" autoComplete="tel" maxLength={40} placeholder="+1 555 123 4567" />
+        </label>
+        <label className="space-y-2 text-xs font-medium text-slate-400">
+          Company / store name <span className="font-normal text-slate-500">(optional)</span>
+          <input className="input" name="company" autoComplete="organization" maxLength={120} placeholder="Your organization" />
+        </label>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="space-y-2 text-xs font-medium text-slate-400">
+          Business stage <span className="font-normal text-slate-500">(optional)</span>
+          <select className="input" name="business_stage" defaultValue="">
+            <option value="">Choose a stage</option>
+            <option value="individual">Individual project</option>
+            <option value="student">Student / learning</option>
+            <option value="startup">Startup</option>
+            <option value="small_business">Small business</option>
+            <option value="established_company">Established company</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label className="space-y-2 text-xs font-medium text-slate-400">
+          Primary service interest <span className="text-rose-400">*</span>
+          <select className="input" name="service_interest" defaultValue="project_explanation" required>
+            <option value="project_explanation">Project explanation</option>
+            <option value="full_stack_development">Full-stack development</option>
+            <option value="healthcare_software">Healthcare software</option>
+            <option value="ai_data">AI and data</option>
+            <option value="collaboration">Collaboration</option>
+            <option value="other">Other</option>
+          </select>
         </label>
       </div>
       <label className="block space-y-2 text-xs font-medium text-slate-400">
@@ -79,23 +136,39 @@ export function ContactForm({
           required
         >
           <option value="">Choose a project</option>
-          {projects.map((project) => <option value={project.id} key={project.id}>{project.title}</option>)}
+          {repositories.length > 0 && (
+            <optgroup label="GitHub repositories">
+              {repositories.map((repository) => (
+                <option value={`github:${repository.id}`} key={repository.id}>{repository.name}</option>
+              ))}
+            </optgroup>
+          )}
+          {projects.length > 0 && (
+            <optgroup label="Featured explanations">
+              {projects.map((project) => <option value={project.id} key={project.id}>{project.title}</option>)}
+            </optgroup>
+          )}
           <option value="General inquiry">Something else</option>
         </select>
       </label>
       <label className="block space-y-2 text-xs font-medium text-slate-400">
-        Your question
-        <textarea className="input min-h-32 resize-y" name="message" minLength={10} maxLength={5000} required placeholder="What would you like to understand about the architecture, trade-offs, or implementation?" />
+        Project requirements &amp; current tools <span className="text-rose-400">*</span>
+        <textarea className="input min-h-36 resize-y" name="message" minLength={10} maxLength={5000} required placeholder="Describe your goals, users, challenges, data sources, current tools, and what you'd like to build or understand." />
       </label>
       {result && (
-        <p role="status" className={`flex items-center gap-2 text-sm ${result.ok ? "text-emerald-300" : "text-rose-300"}`}>
-          {result.ok && <CheckCircle2 size={16} />} {result.message}
-        </p>
+        <div role="status" className={`space-y-2 text-sm ${result.ok ? "text-emerald-300" : "text-rose-300"}`}>
+          <p className="flex items-center gap-2">{result.ok && <CheckCircle2 size={16} />} {result.message}</p>
+          {result.showGithubFallback && (
+            <a href="https://github.com/PagadalaVenkateswarlu" target="_blank" rel="noopener noreferrer" className="inline-flex text-blue-300 underline underline-offset-4 hover:text-blue-200">
+              Contact Venkat on GitHub
+            </a>
+          )}
+        </div>
       )}
       <button className="button-primary" disabled={busy}>
-        {busy ? <LoaderCircle size={16} className="animate-spin" /> : <>Send a question <ArrowRight size={15} /></>}
+        {busy ? <LoaderCircle size={16} className="animate-spin" /> : <>Send project inquiry <ArrowRight size={15} /></>}
       </button>
-      <p className="text-xs text-slate-600">Your details are only used to respond to this inquiry.</p>
+      <p className="text-xs leading-5 text-slate-600">Your details are used only to review and respond to this inquiry. Please don&apos;t include passwords, payment details, or sensitive health information.</p>
     </form>
   );
 }

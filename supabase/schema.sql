@@ -39,11 +39,69 @@ create table if not exists public.contact_inquiries (
   id uuid primary key default gen_random_uuid(),
   name text not null check (char_length(name) between 2 and 100),
   email text not null check (char_length(email) <= 254 and email ~* '^[A-Z0-9.!#$%&''*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}$'),
+  phone text check (phone is null or char_length(phone) between 7 and 40),
+  company text check (company is null or char_length(company) <= 120),
+  business_stage text check (business_stage is null or business_stage in ('individual', 'student', 'startup', 'small_business', 'established_company', 'other')),
+  service_interest text not null default 'project_explanation' check (service_interest in ('project_explanation', 'full_stack_development', 'healthcare_software', 'ai_data', 'collaboration', 'other')),
   selected_project text not null check (char_length(selected_project) between 1 and 120),
   message text not null check (char_length(message) between 10 and 5000),
   status text not null default 'pending' check (status in ('pending', 'answered')),
   created_at timestamptz not null default now()
 );
+
+alter table public.contact_inquiries
+  add column if not exists phone text check (phone is null or char_length(phone) between 7 and 40),
+  add column if not exists company text check (company is null or char_length(company) <= 120),
+  add column if not exists business_stage text check (business_stage is null or business_stage in ('individual', 'student', 'startup', 'small_business', 'established_company', 'other')),
+  add column if not exists service_interest text not null default 'project_explanation'
+    check (service_interest in ('project_explanation', 'full_stack_development', 'healthcare_software', 'ai_data', 'collaboration', 'other'));
+
+create table if not exists public.contact_profile (
+  id boolean primary key default true check (id is true),
+  full_name text not null default 'Pagadala Venkateswara Reddy' check (char_length(full_name) between 2 and 100),
+  headline text not null default 'Senior AI FullStack Engineer' check (char_length(headline) between 2 and 120),
+  email text default 'Pagadalavenkateswarareddy97@gmail.com' check (email is null or (char_length(email) <= 254 and email ~* '^[A-Z0-9.!#$%&''*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}$')),
+  phone text default '+91 8639113469' check (phone is null or char_length(phone) between 7 and 40),
+  linkedin_url text check (linkedin_url is null or linkedin_url ~* '^https?://(www\.)?linkedin\.com/'),
+  response_time text not null default 'I typically reply within 1–2 business days.' check (char_length(response_time) between 2 and 160),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.contact_profile
+  alter column full_name set default 'Pagadala Venkateswara Reddy',
+  alter column headline set default 'Senior AI FullStack Engineer',
+  alter column email set default 'Pagadalavenkateswarareddy97@gmail.com',
+  alter column phone set default '+91 8639113469';
+
+insert into public.contact_profile (id, full_name, email, phone)
+values (true, 'Pagadala Venkateswara Reddy', 'Pagadalavenkateswarareddy97@gmail.com', '+91 8639113469')
+on conflict (id) do nothing;
+
+update public.contact_profile
+set full_name = case
+      when full_name = 'venkateswara Reddy' then 'Pagadala Venkateswara Reddy'
+      else full_name
+    end,
+    headline = case
+      when headline = 'Independent software engineer' then 'Senior AI FullStack Engineer'
+      else headline
+    end,
+    email = case
+      when email = 'venkat.python23@gmail.com' then 'Pagadalavenkateswarareddy97@gmail.com'
+      else email
+    end,
+    phone = case
+      when phone = '8639113469' then '+91 8639113469'
+      else phone
+    end,
+    updated_at = now()
+where id is true
+  and (
+    full_name = 'venkateswara Reddy'
+    or headline = 'Independent software engineer'
+    or email = 'venkat.python23@gmail.com'
+    or phone = '8639113469'
+  );
 
 create index if not exists contact_inquiries_created_at_idx on public.contact_inquiries (created_at desc);
 create index if not exists contact_inquiries_email_created_at_idx on public.contact_inquiries (lower(email), created_at desc);
@@ -71,10 +129,16 @@ declare
 begin
   new.name := btrim(new.name);
   new.email := lower(btrim(new.email));
+  new.phone := nullif(btrim(coalesce(new.phone, '')), '');
+  new.company := nullif(btrim(coalesce(new.company, '')), '');
   new.selected_project := btrim(new.selected_project);
   new.message := btrim(new.message);
 
   if char_length(new.name) not between 2 and 100
+     or (new.phone is not null and char_length(new.phone) not between 7 and 40)
+     or (new.company is not null and char_length(new.company) > 120)
+     or (new.business_stage is not null and new.business_stage not in ('individual', 'student', 'startup', 'small_business', 'established_company', 'other'))
+     or new.service_interest not in ('project_explanation', 'full_stack_development', 'healthcare_software', 'ai_data', 'collaboration', 'other')
      or char_length(new.selected_project) not between 1 and 120
      or char_length(new.message) not between 10 and 5000
      or new.email !~* '^[A-Z0-9.!#$%&''*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}$' then
@@ -102,6 +166,7 @@ alter table public.projects enable row level security;
 alter table public.upcoming_projects enable row level security;
 alter table public.documents enable row level security;
 alter table public.contact_inquiries enable row level security;
+alter table public.contact_profile enable row level security;
 
 drop policy if exists "Public can read featured projects" on public.projects;
 create policy "Public can read featured projects" on public.projects
@@ -109,6 +174,9 @@ create policy "Public can read featured projects" on public.projects
 drop policy if exists "Admins manage projects" on public.projects;
 create policy "Admins manage projects" on public.projects
   for all to authenticated using (public.is_portfolio_admin()) with check (public.is_portfolio_admin());
+drop policy if exists "Authenticated users can read projects" on public.projects;
+create policy "Authenticated users can read projects" on public.projects
+  for select to authenticated using (true);
 
 drop policy if exists "Public can read roadmap" on public.upcoming_projects;
 create policy "Public can read roadmap" on public.upcoming_projects
@@ -123,11 +191,19 @@ create policy "Public can read published documents" on public.documents
 drop policy if exists "Admins manage documents" on public.documents;
 create policy "Admins manage documents" on public.documents
   for all to authenticated using (public.is_portfolio_admin()) with check (public.is_portfolio_admin());
+drop policy if exists "Authenticated users can read documents" on public.documents;
+create policy "Authenticated users can read documents" on public.documents
+  for select to authenticated using (true);
 
 drop policy if exists "Public can submit inquiries" on public.contact_inquiries;
 create policy "Public can submit inquiries" on public.contact_inquiries
   for insert to anon, authenticated with check (
-    char_length(btrim(name)) between 2 and 100
+    status = 'pending'
+    and (phone is null or char_length(btrim(phone)) between 7 and 40)
+    and (company is null or char_length(btrim(company)) <= 120)
+    and (business_stage is null or business_stage in ('individual', 'student', 'startup', 'small_business', 'established_company', 'other'))
+    and service_interest in ('project_explanation', 'full_stack_development', 'healthcare_software', 'ai_data', 'collaboration', 'other')
+    and char_length(btrim(name)) between 2 and 100
     and char_length(btrim(selected_project)) between 1 and 120
     and char_length(btrim(message)) between 10 and 5000
     and char_length(btrim(email)) <= 254
@@ -136,10 +212,22 @@ create policy "Public can submit inquiries" on public.contact_inquiries
 drop policy if exists "Admins manage inquiries" on public.contact_inquiries;
 create policy "Admins manage inquiries" on public.contact_inquiries
   for all to authenticated using (public.is_portfolio_admin()) with check (public.is_portfolio_admin());
+drop policy if exists "Authenticated users can read inquiries" on public.contact_inquiries;
+create policy "Authenticated users can read inquiries" on public.contact_inquiries
+  for select to authenticated using (true);
+
+drop policy if exists "Public can read contact profile" on public.contact_profile;
+create policy "Public can read contact profile" on public.contact_profile
+  for select to anon, authenticated using (true);
+drop policy if exists "Admins manage contact profile" on public.contact_profile;
+create policy "Admins manage contact profile" on public.contact_profile
+  for all to authenticated using (public.is_portfolio_admin()) with check (public.is_portfolio_admin());
 
 grant select on public.projects, public.upcoming_projects, public.documents to anon, authenticated;
+grant select on public.contact_profile to anon, authenticated;
 grant insert on public.contact_inquiries to anon, authenticated;
 grant select, insert, update, delete on public.projects, public.upcoming_projects, public.documents, public.contact_inquiries to authenticated;
+grant insert, update, delete on public.contact_profile to authenticated;
 
 insert into public.projects (
   title, slug, summary, explanation, architecture, tech_stack, github_url, featured

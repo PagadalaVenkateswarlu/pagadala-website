@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalPageShell } from "@/components/legal-page-shell";
 
 export const metadata: Metadata = {
@@ -12,7 +13,8 @@ export default function PrivacyPage() {
       <p>This policy explains how Venkat Pagadala (“I”, “me”) handles information when you visit Pagadala&apos;s or use its contact form.</p>
 
       <h2>Information you provide</h2>
-      <p>If you send a project inquiry, the site collects your name, email address, selected project, and message. Please do not include sensitive personal information, health information, passwords, or payment details.</p>
+      <p>If you send a project inquiry, the site collects your name, email address, selected project or service, and project requirements. You may also provide a phone number, company name, or business stage. Please do not include passwords, payment details, sensitive personal information, or health information.</p>
+      <p>Contact details that the portfolio administrator chooses to publish, such as a public email address, phone number, and LinkedIn profile, are displayed in the public Contact Venkat section.</p>
 
       <h2>How information is used</h2>
       <p>Your inquiry is used to understand and respond to your question. Inquiry records are stored in Supabase and are visible only to the authorized portfolio administrator. The application applies input validation and a limit of five inquiries per email address per hour.</p>
@@ -32,13 +34,13 @@ export default function PrivacyPage() {
       <p>The public portfolio does not intentionally use advertising or analytics trackers. A first-party cookie stores your light/dark appearance preference. Supabase authentication cookies are used for the protected admin area. Hosting and security providers may process technical request information, such as IP addresses and browser details, in their server logs. The site uses HTTPS in production and applies security headers, but no internet transmission or storage method can be guaranteed completely secure.</p>
 
       <h2>Retention and your choices</h2>
-      <p>Inquiry information is kept in the portfolio database while it is needed to manage and respond to requests. You may request access, correction, or deletion where applicable by emailing <a href="mailto:venkat.python23@gmail.com">venkat.python23@gmail.com</a>. I will review and handle the request, subject to legal or operational requirements.</p>
+      <p>Inquiry information is kept in the portfolio database while it is needed to manage and respond to requests. You may request access, correction, or deletion where applicable using the <Link href="/#contact">contact form</Link>. I will review and handle the request, subject to legal or operational requirements.</p>
 
       <h2>Children and changes</h2>
       <p>This portfolio is intended for a general audience and is not directed to children. This policy may be updated as the site or its providers change; the date above identifies the latest revision.</p>
 
       <h2>Contact</h2>
-      <p>For privacy questions or requests, contact <a href="mailto:venkat.python23@gmail.com">venkat.python23@gmail.com</a>.</p>
+      <p>For privacy questions or requests, use the <Link href="/#contact">contact form on the portfolio</Link>.</p>
     </LegalPageShell>
   );
 }

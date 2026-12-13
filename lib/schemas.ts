@@ -1,15 +1,43 @@
 import { z } from "zod";
 
 const safeUrl = z.string().url().refine((value) => {
-  const protocol = new URL(value).protocol;
-  return protocol === "https:" || protocol === "http:";
+  return /^https?:\/\//i.test(value);
 }, "URL must use HTTP or HTTPS.");
+const linkedinUrl = safeUrl.refine(
+  (value) => /^https?:\/\/(?:www\.)?linkedin\.com\//i.test(value),
+  "Enter a LinkedIn profile URL.",
+);
 
 export const inquirySchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(254),
+  phone: z.string().trim().max(40).refine((value) => value.replace(/\D/g, "").length >= 7).nullable(),
+  company: z.string().trim().max(120).nullable(),
+  business_stage: z.enum(["individual", "student", "startup", "small_business", "established_company", "other"]).nullable(),
+  service_interest: z.enum(["project_explanation", "full_stack_development", "healthcare_software", "ai_data", "collaboration", "other"]),
   selected_project: z.string().trim().min(1).max(120),
   message: z.string().trim().min(10).max(5000),
+});
+
+export const passwordRecoverySchema = z.object({
+  email: z.string().trim().email().max(254),
+});
+
+export const passwordResetSchema = z.object({
+  password: z.string().min(8, "Use at least 8 characters.").max(128, "Password must be 128 characters or fewer."),
+  confirmPassword: z.string(),
+}).refine((value) => value.password === value.confirmPassword, {
+  path: ["confirmPassword"],
+  message: "Passwords do not match.",
+});
+
+export const contactProfileSchema = z.object({
+  full_name: z.string().trim().min(2).max(100),
+  headline: z.string().trim().min(2).max(120),
+  email: z.string().trim().email().max(254).nullable(),
+  phone: z.string().trim().max(40).refine((value) => value.replace(/\D/g, "").length >= 7).nullable(),
+  linkedin_url: linkedinUrl.nullable(),
+  response_time: z.string().trim().min(2).max(160),
 });
 
 export const projectSchema = z.object({

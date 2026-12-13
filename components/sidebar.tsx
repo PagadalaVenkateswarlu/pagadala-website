@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   BookOpen,
@@ -20,6 +23,33 @@ const links = [
 ];
 
 export function Sidebar() {
+  const [activeSection, setActiveSection] = useState("overview");
+
+  useEffect(() => {
+    const targets = links
+      .map(({ href }) => document.getElementById(href.slice(1)))
+      .filter((target): target is HTMLElement => target !== null);
+    if (!targets.length) return;
+
+    const updateActiveSection = () => {
+      const marker = window.innerHeight * 0.3;
+      const current = targets
+        .filter((target) => target.getBoundingClientRect().top <= marker)
+        .at(-1);
+      if (current) setActiveSection(current.id);
+    };
+
+    const observer = new IntersectionObserver(updateActiveSection, {
+      rootMargin: "-25% 0px -65% 0px",
+      threshold: 0,
+    });
+
+    targets.forEach((target) => observer.observe(target));
+    updateActiveSection();
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-line bg-panel px-5 py-7 lg:flex">
@@ -36,20 +66,24 @@ export function Sidebar() {
           Workspace
         </div>
         <nav className="mt-3 space-y-1">
-          {links.map(({ href, label, icon: Icon }, index) => (
-            <a
-              key={href}
-              href={href}
-              className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition ${
-                index === 0
-                  ? "bg-blue-500/10 font-medium text-blue-300"
-                  : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-100"
-              }`}
-            >
-              <Icon size={16} className="opacity-80" />
-              {label}
-            </a>
-          ))}
+          {links.map(({ href, label, icon: Icon }) => {
+            const isActive = activeSection === href.slice(1);
+            return (
+              <a
+                key={href}
+                href={href}
+                aria-current={isActive ? "location" : undefined}
+                className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition ${
+                  isActive
+                    ? "bg-blue-500/10 font-medium text-blue-300"
+                    : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-100"
+                }`}
+              >
+                <Icon size={16} className="opacity-80" />
+                {label}
+              </a>
+            );
+          })}
         </nav>
         <div className="mt-auto">
           <div className="mb-5 rounded-2xl border border-emerald-500/15 bg-emerald-500/[0.05] p-4">
@@ -73,7 +107,7 @@ export function Sidebar() {
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-500/15 text-xs text-blue-300">VP</span>
           Pagadala&apos;s
         </Link>
-        <a href="#contact" className="button-primary !px-3 !py-2 text-xs">
+        <a href="#contact" className="button-primary button-compact">
           Let&apos;s talk <ArrowUpRight size={14} />
         </a>
       </header>

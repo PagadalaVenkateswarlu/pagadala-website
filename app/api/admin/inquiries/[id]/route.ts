@@ -5,8 +5,9 @@ type RouteContext = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, { params }: RouteContext) {
   const { id } = await params;
-  const { supabase, user } = await getAdminClient();
-  if (!user) return jsonError("Admin access required.", 401);
+  const { supabase, user, isAdmin } = await getAdminClient();
+  if (!user) return jsonError("Authentication required.", 401);
+  if (!isAdmin) return jsonError("Admin access required.", 403);
   const body: unknown = await request.json().catch(() => null);
   const parsed = inquiryStatusSchema.safeParse(body);
   if (!parsed.success) return jsonError("Inquiry status is invalid.", 400);

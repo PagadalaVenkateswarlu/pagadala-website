@@ -26,7 +26,7 @@ export function LegalPageShell({
         <footer className="flex flex-wrap gap-5 border-t border-line pt-5 text-xs text-slate-500">
           <Link href="/privacy" className="hover:text-slate-200">Privacy Policy</Link>
           <Link href="/terms" className="hover:text-slate-200">Terms of Use</Link>
-          <a href="mailto:venkat.python23@gmail.com" className="hover:text-slate-200">Privacy contact</a>
+          <a href="mailto:Pagadalavenkateswarareddy97@gmail.com" className="hover:text-slate-200">Privacy contact</a>
         </footer>
       </article>
     </main>

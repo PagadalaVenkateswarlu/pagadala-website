@@ -10,8 +10,9 @@ const allowedTypes = new Map([
 ]);
 
 export async function POST(request: Request) {
-  const { supabase, user } = await getAdminClient();
-  if (!user) return jsonError("Admin access required.", 401);
+  const { supabase, user, isAdmin } = await getAdminClient();
+  if (!user) return jsonError("Authentication required.", 401);
+  if (!isAdmin) return jsonError("Admin access required.", 403);
 
   let form: FormData;
   try {
@@ -76,8 +77,9 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const { supabase, user } = await getAdminClient();
-  if (!user) return jsonError("Admin access required.", 401);
+  const { supabase, user, isAdmin } = await getAdminClient();
+  if (!user) return jsonError("Authentication required.", 401);
+  if (!isAdmin) return jsonError("Admin access required.", 403);
   const body: unknown = await request.json().catch(() => null);
   const parsed = body && typeof body === "object" && "id" in body && typeof body.id === "string"
     ? body.id
