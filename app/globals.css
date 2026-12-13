@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
+body {
+  background: #090d16;
+  color: #e5e7eb;
+  font-feature-settings: "ss01" on, "cv11" on;
+}
+
+::selection {
+  background: rgba(59, 130, 246, 0.35);
+}
+
+.grid-bg {
+  background-image: linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, black, transparent 80%);
+}
+
+.panel {
+  @apply rounded-2xl border border-line bg-panel;
+}
+
+.eyebrow {
+  @apply text-xs font-semibold uppercase tracking-[0.22em] text-blue-400;
+}
+
+.input {
+  @apply w-full rounded-xl border border-line bg-[#0b111d] px-4 py-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20;
+}
+
+.button-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-400 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.button-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-white/[0.06];
+}
+
+.legal-copy {
+  @apply space-y-4 text-sm leading-7 text-slate-400;
+}
+
+.legal-copy h2 {
+  @apply pt-4 text-lg font-semibold text-slate-100;
+}
+
+.legal-copy ul {
+  @apply list-disc space-y-1 pl-6;
+}
+
+.legal-copy a {
+  @apply text-blue-300 underline decoration-blue-400/30 underline-offset-4 hover:text-blue-200;
+}
