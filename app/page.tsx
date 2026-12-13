@@ -16,6 +16,7 @@ import {
   Stethoscope,
   Workflow,
 } from "lucide-react";
+import Link from "next/link";
 import { Sidebar } from "@/components/sidebar";
 import { SectionHeading } from "@/components/section-heading";
 import { ContactForm } from "@/components/contact-form";
@@ -74,9 +75,14 @@ function ProjectCard({ project }: { project: Project }) {
           <span key={tech} className="rounded-full border border-line bg-white/[0.025] px-2.5 py-1 text-[11px] text-slate-400">{tech}</span>
         ))}
       </div>
-      <a href={`/?project=${encodeURIComponent(project.id)}#contact`} className="relative mt-6 inline-flex items-center gap-2 text-sm font-medium text-blue-300 hover:text-blue-200">
-        Ask Venkat about this <ArrowUpRight size={15} />
-      </a>
+      <div className="relative mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <Link href={`/projects/${project.slug}`} className="inline-flex items-center gap-2 text-sm font-medium text-blue-300 hover:text-blue-200">
+          Read the technical deep dive <ArrowUpRight size={15} />
+        </Link>
+        <Link href={`/?project=${encodeURIComponent(project.id)}#contact`} className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white">
+          Ask Venkat <ArrowUpRight size={14} />
+        </Link>
+      </div>
     </article>
   );
 }

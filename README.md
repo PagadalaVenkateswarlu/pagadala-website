@@ -7,8 +7,9 @@ The site includes [`/privacy`](./app/privacy/page.tsx) and [`/terms`](./app/term
 ## Features
 
 - Server-rendered portfolio with public Supabase projects, roadmap, and document metadata.
+- Dedicated technical deep dives for featured projects, with architecture and technology details.
 - GitHub repositories fetched server-side and cached for one hour.
-- Contact inquiries validated with Zod, database constraints, a per-email rate limit, and optional Resend notifications.
+- Contact inquiries validated with Zod, database constraints, a per-email rate limit, a submission reference, and optional Resend notifications.
 - Protected admin area for featured projects, roadmap items, documents, and inquiries.
 - Supabase Storage uploads restricted to PDFs and Markdown up to 10 MB.
 - HTTP security headers, server-side input validation, Supabase RLS, and admin-role checks.

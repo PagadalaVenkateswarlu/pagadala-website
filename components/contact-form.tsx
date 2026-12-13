@@ -32,15 +32,20 @@ export function ContactForm({
           message: values.get("message"),
         }),
       });
-      const payload = (await response.json()) as { error?: string; notificationWarning?: string | null };
+      const payload = (await response.json()) as {
+        error?: string;
+        reference?: string;
+        notificationWarning?: string | null;
+      };
       if (!response.ok) throw new Error(payload.error ?? "Your message could not be sent.");
       form.reset();
       setSelectedProject("");
       setResult({
         ok: true,
-        message: payload.notificationWarning
-          ? `Your inquiry was saved. ${payload.notificationWarning}`
-          : "Thanks — your message is on its way to Venkat.",
+        message: [
+          payload.reference ? `Inquiry received · reference ${payload.reference}.` : "Thanks — your message is on its way to Venkat.",
+          payload.notificationWarning,
+        ].filter(Boolean).join(" "),
       });
     } catch (error) {
       setResult({

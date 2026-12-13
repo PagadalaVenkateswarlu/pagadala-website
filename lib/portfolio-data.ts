@@ -3,6 +3,25 @@ import { getPublicSupabase } from "@/lib/supabase/public";
 
 export type PortfolioData<T> = { rows: T[]; error: string | null };
 
+export async function getProjectBySlug(
+  slug: string,
+): Promise<{ project: Project | null; error: string | null }> {
+  const supabase = getPublicSupabase();
+  if (!supabase) {
+    return { project: null, error: "Connect Supabase to publish project information." };
+  }
+  const { data, error } = await supabase
+    .from("projects")
+    .select("*")
+    .eq("slug", slug)
+    .eq("featured", true)
+    .maybeSingle();
+  return {
+    project: (data as Project | null) ?? null,
+    error: error ? "This project could not be loaded from Supabase." : null,
+  };
+}
+
 export async function getProjects(): Promise<PortfolioData<Project>> {
   const supabase = getPublicSupabase();
   if (!supabase) {

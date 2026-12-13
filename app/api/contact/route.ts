@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { inquirySchema } from "@/lib/schemas";
 
@@ -21,7 +22,11 @@ export async function POST(request: Request) {
   const supabase = createClient(url, key, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
-  const { error } = await supabase.from("contact_inquiries").insert(parsed.data);
+  const inquiryId = randomUUID();
+  const { error } = await supabase.from("contact_inquiries").insert({
+    id: inquiryId,
+    ...parsed.data,
+  });
   if (error) {
     console.error("Unable to save contact inquiry:", error?.message);
     return Response.json({ error: "Your inquiry could not be saved. Please try again later." }, { status: 503 });
@@ -61,5 +66,9 @@ export async function POST(request: Request) {
     }
   }
 
-  return Response.json({ ok: true, notificationWarning }, { status: 201 });
+  return Response.json({
+    ok: true,
+    reference: inquiryId.slice(0, 8).toUpperCase(),
+    notificationWarning,
+  }, { status: 201 });
 }
