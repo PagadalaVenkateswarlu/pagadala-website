@@ -10,6 +10,7 @@ The site includes [`/privacy`](./app/privacy/page.tsx) and [`/terms`](./app/term
 - Dedicated technical deep dives for featured projects, with architecture and technology details.
 - Engineering-principle cards explain the product, AI, integration, agent, security, and forward-deployed thinking behind the work without duplicating project deep dives.
 - The roadmap includes clearly labeled discovery concepts for RAG, MCP, multi-agent workflows, AI evaluation, and FDE delivery.
+- The interactive hero system map links RAG, MCP, and multi-agent nodes directly to their downloadable blueprints and the full roadmap.
 - The document vault offers downloadable concept blueprints alongside administrator-published documents.
 - All public GitHub repositories shown with five concise, project-focused overview points; stack/language details are kept out of the explanations.
 - Contact-form project selection includes all available public GitHub repositories and records the selected repository in each inquiry.
