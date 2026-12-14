@@ -199,11 +199,11 @@ export default async function HomePage({
                     ? `/projects/${linkedProject.slug}`
                     : `/projects/github/${repo.id}`;
                   return (
-                    <article key={repo.id} className="card-interactive p-5">
+                    <article key={repo.id} className="card-interactive flex h-full flex-col p-5">
                       <a href={repo.html_url} target="_blank" rel="noopener noreferrer" className="card-link-layer" aria-label={`Open ${repo.name} repository on GitHub`}>
                         <span className="sr-only">Open {repo.name} repository on GitHub</span>
                       </a>
-                      <div className="card-link-content">
+                      <div className="card-link-content flex flex-1 flex-col">
                         <div className="flex items-start justify-between gap-3">
                           <h3 className="flex items-center gap-2 text-sm font-medium text-slate-100"><Github size={15} className="shrink-0 text-slate-500" />{repo.name}</h3>
                           <a href={repo.html_url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${repo.name} repository on GitHub`} className="rounded-md p-1 text-slate-500 hover:text-blue-300">
@@ -219,16 +219,16 @@ export default async function HomePage({
                             </li>
                           ))}
                         </ol>
-                        <div className="mt-5 border-t border-line pt-4">
+                        <div className="mt-auto border-t border-line pt-4">
                           <div className="flex items-center justify-between gap-3 text-xs text-slate-500">
                             <span className="font-semibold uppercase tracking-[0.14em]">Explore this project</span>
                             <span className="flex shrink-0 items-center gap-1.5"><Star size={13} />{repo.stargazers_count}</span>
                           </div>
-                          <div className="mt-3 flex flex-wrap gap-2">
-                            <Link href={deepDiveHref} className="button-primary button-compact">
+                          <div className="mt-3 grid gap-2">
+                            <Link href={deepDiveHref} className="button-primary button-compact w-full">
                               Read the technical deep dive <ArrowUpRight size={13} />
                             </Link>
-                            <Link href={`/?repository=${repo.id}#contact`} className="button-secondary button-compact">
+                            <Link href={`/?repository=${repo.id}#contact`} className="button-secondary button-compact w-full">
                               Ask Venkat <ArrowUpRight size={13} />
                             </Link>
                           </div>
