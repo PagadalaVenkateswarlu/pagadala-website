@@ -11,7 +11,6 @@ import {
   Github,
   Layers3,
   Linkedin,
-  LockKeyhole,
   Mail,
   Network,
   Phone,
@@ -104,17 +103,13 @@ export default async function HomePage({
 
           <section id="overview" className="relative scroll-mt-24">
             <div className="hero-layout">
-              <div>
-                <div className="mb-7 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                  <span className="hero-status"><LockKeyhole size={12} /> Security-first · HTTPS ready</span>
-                  <span className="hero-role">Senior AI FullStack Engineer</span>
-                </div>
+              <div className="2xl:pt-5">
                 <p className="eyebrow">Portfolio / 2026</p>
-                <h1 className="mt-3 max-w-2xl text-4xl font-semibold leading-[1.1] tracking-tight text-white sm:text-6xl">
+                <h1 className="mt-3 text-4xl font-semibold leading-[1.1] tracking-tight text-white sm:text-6xl 2xl:text-[3.25rem]">
                   Building useful things<br className="hidden sm:block" /> with <span className="hero-title-accent">thoughtful engineering.</span>
                 </h1>
                 <p className="mt-5 max-w-2xl text-base leading-7 text-slate-400 sm:text-lg">
-                  Hello, I&apos;m <span className="font-medium text-slate-200">Venkat Pagadala</span> — I design and build reliable software, from healthcare platforms to developer tools. Here&apos;s how I think through the work.
+                  I&apos;m <span className="font-medium text-slate-200">Venkat Pagadala</span>, a Senior AI &amp; Full-Stack Engineer building reliable products, from healthcare platforms to developer tools.
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <a href="#projects" className="button-primary">Explore my work <ArrowDown size={15} /></a>

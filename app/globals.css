@@ -25,23 +25,23 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --canvas: #f4f6fc;
-  --panel: #ffffff;
-  --line: #d9e1ef;
-  --text: #0f172a;
-  --input: #fbfcff;
-  --accent: #2563eb;
-  --panel-highlight: rgb(255 255 255 / 0.96);
-  --ambient-blue: rgb(96 165 250 / 0.18);
-  --ambient-violet: rgb(167 139 250 / 0.17);
-  --ambient-cyan: rgb(34 211 238 / 0.09);
-  --ambient-rose: rgb(244 114 182 / 0.07);
-  --grid-line: rgb(71 85 105 / 0.065);
+  --canvas: #edf2fa;
+  --panel: #f8faff;
+  --line: #cbd6e8;
+  --text: #14213a;
+  --input: #fcfdff;
+  --accent: #315fcb;
+  --panel-highlight: rgb(255 255 255 / 0.9);
+  --ambient-blue: rgb(64 113 210 / 0.17);
+  --ambient-violet: rgb(124 91 214 / 0.14);
+  --ambient-cyan: rgb(14 165 183 / 0.08);
+  --ambient-rose: rgb(225 104 165 / 0.05);
+  --grid-line: rgb(51 65 85 / 0.045);
   --hero-blue: #1d4ed8;
   --hero-violet: #7c3aed;
   --hero-cyan: #0e7490;
-  --sidebar-top: #ffffff;
-  --shadow-card: 0 18px 48px -36px rgb(30 64 175 / 0.28);
+  --sidebar-top: #f9fbff;
+  --shadow-card: 0 20px 46px -34px rgb(46 58 92 / 0.3);
 }
 
 * {
@@ -78,24 +78,7 @@ body {
 }
 
 .hero-layout {
-  @apply mt-8 grid items-center gap-8 xl:grid-cols-[1.04fr_.96fr];
-}
-
-.hero-status {
-  @apply inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5;
-  border-color: rgb(52 211 153 / 0.24);
-  background: linear-gradient(110deg, rgb(16 185 129 / 0.12), rgb(16 185 129 / 0.045));
-  color: #34d399;
-}
-
-:root[data-theme="light"] .hero-status {
-  border-color: rgb(4 120 87 / 0.24);
-  color: #047857;
-}
-
-.hero-role {
-  @apply rounded-full border border-line px-3 py-1.5;
-  background: linear-gradient(110deg, var(--panel-highlight), rgb(255 255 255 / 0.025));
+  @apply mt-8 grid items-start gap-6 2xl:grid-cols-[1.08fr_.92fr];
 }
 
 .hero-title-accent {
@@ -126,6 +109,25 @@ body {
   background-size: 30px 30px;
   mask-image: radial-gradient(ellipse at 50% 45%, black 15%, transparent 88%);
   opacity: 0.72;
+}
+
+.hero-artwork {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background: url("/ai-orbit-art.svg") center 48% / cover no-repeat;
+  mask-image: radial-gradient(ellipse at 55% 48%, black 12%, transparent 86%);
+  opacity: 0.44;
+}
+
+:root[data-theme="light"] .hero-artwork {
+  mix-blend-mode: multiply;
+  opacity: 0.34;
+}
+
+:root:not([data-theme="light"]) .hero-artwork {
+  mix-blend-mode: screen;
 }
 
 .hero-visual-header,
@@ -982,21 +984,27 @@ body {
 }
 
 :root[data-theme="light"] .text-slate-100 {
-  color: #1e293b;
+  color: #1b2942;
 }
 
 :root[data-theme="light"] .text-slate-200 {
-  color: #334155;
+  color: #34445f;
 }
 
-:root[data-theme="light"] .text-slate-300,
+:root[data-theme="light"] .text-slate-300 {
+  color: #40516b;
+}
+
 :root[data-theme="light"] .text-slate-400 {
-  color: #475569;
+  color: #4a5c76;
 }
 
-:root[data-theme="light"] .text-slate-500,
+:root[data-theme="light"] .text-slate-500 {
+  color: #586a83;
+}
+
 :root[data-theme="light"] .text-slate-600 {
-  color: #475569;
+  color: #65758b;
 }
 
 :root[data-theme="light"] .text-blue-200 {
@@ -1048,14 +1056,14 @@ body {
 }
 
 :root[data-theme="light"] .button-secondary {
-  background: linear-gradient(145deg, #ffffff, #f3f6fc);
-  border-color: #cbd5e1;
-  color: #334155;
+  background: linear-gradient(145deg, #ffffff, #edf2fb);
+  border-color: #c4d0e3;
+  color: #34445f;
 }
 
 :root[data-theme="light"] .button-secondary:hover {
-  background: linear-gradient(145deg, #ffffff, #edf3ff);
-  border-color: #94a3b8;
+  background: linear-gradient(145deg, #ffffff, #e8effb);
+  border-color: #9eafca;
 }
 
 :root[data-theme="light"] .theme-toggle {

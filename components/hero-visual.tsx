@@ -8,6 +8,7 @@ export function HeroVisual() {
       aria-label="Explore upcoming AI concepts and download the RAG, MCP, or multi-agent blueprint."
     >
       <div className="hero-visual-grid" aria-hidden="true" />
+      <div className="hero-artwork" aria-hidden="true" />
       <div className="hero-visual-header">
         <span className="hero-visual-heading"><span className="hero-visual-pulse" /> Applied AI systems</span>
         <span className="hero-visual-index">SYSTEM MAP / 01</span>

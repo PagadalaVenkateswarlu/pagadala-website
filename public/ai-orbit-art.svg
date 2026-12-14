@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" fill="none">
+  <defs>
+    <radialGradient id="aura" cx="0" cy="0" r="1" gradientTransform="matrix(0 410 -510 0 640 430)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6D5BFF" stop-opacity=".48"/>
+      <stop offset=".48" stop-color="#26C8E8" stop-opacity=".19"/>
+      <stop offset="1" stop-color="#17234B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="core" cx="0" cy="0" r="1" gradientTransform="matrix(0 190 -190 0 610 420)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4F7FF" stop-opacity=".96"/>
+      <stop offset=".18" stop-color="#A7B9FF" stop-opacity=".82"/>
+      <stop offset=".58" stop-color="#7168F5" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity=".18"/>
+    </radialGradient>
+    <linearGradient id="ribbonA" x1="270" x2="906" y1="264" y2="672" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7DD3FC" stop-opacity=".08"/>
+      <stop offset=".34" stop-color="#7C6CFF" stop-opacity=".78"/>
+      <stop offset=".7" stop-color="#D2C7FF" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="ribbonB" x1="366" x2="814" y1="726" y2="178" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F0ABFC" stop-opacity=".08"/>
+      <stop offset=".35" stop-color="#9B8BFF" stop-opacity=".72"/>
+      <stop offset=".72" stop-color="#67E8F9" stop-opacity=".82"/>
+      <stop offset="1" stop-color="#C4B5FD" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="orbit" x1="271" x2="1001" y1="333" y2="573" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A5B4FC" stop-opacity="0"/>
+      <stop offset=".48" stop-color="#DDE7FF" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#67E8F9" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur" x="170" y="34" width="960" height="832" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="76"/>
+    </filter>
+    <filter id="glow" x="393" y="183" width="444" height="474" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+  </defs>
+  <ellipse cx="650" cy="450" rx="390" ry="328" fill="url(#aura)" filter="url(#blur)"/>
+  <g opacity=".58">
+    <ellipse cx="616" cy="449" stroke="url(#orbit)" stroke-width="2" transform="rotate(-25 616 449)" rx="425" ry="147"/>
+    <ellipse cx="616" cy="449" stroke="url(#orbit)" stroke-opacity=".6" stroke-width="1.5" transform="rotate(32 616 449)" rx="367" ry="126"/>
+    <ellipse cx="616" cy="449" stroke="#C4B5FD" stroke-opacity=".34" stroke-width="1" transform="rotate(76 616 449)" rx="327" ry="112"/>
+  </g>
+  <path d="M280 502C356 310 513 206 661 263C802 318 818 540 936 602" stroke="url(#ribbonA)" stroke-linecap="round" stroke-width="82"/>
+  <path d="M349 679C438 539 435 348 575 273C715 198 864 326 891 453" stroke="url(#ribbonB)" stroke-linecap="round" stroke-width="44"/>
+  <circle cx="615" cy="430" r="174" fill="#6F67F6" fill-opacity=".52" filter="url(#glow)"/>
+  <circle cx="615" cy="430" r="147" fill="url(#core)" fill-opacity=".9"/>
+  <circle cx="615" cy="430" r="147" stroke="#E9EEFF" stroke-opacity=".58" stroke-width="1.5"/>
+  <circle cx="615" cy="430" r="126" stroke="#FFFFFF" stroke-opacity=".32" stroke-width="1"/>
+  <path d="M539 442C559 391 579 371 615 371C650 371 675 398 690 442C673 480 648 500 615 500C581 500 556 480 539 442Z" fill="#F8FAFF" fill-opacity=".18" stroke="#F8FAFF" stroke-opacity=".62" stroke-width="1.5"/>
+  <circle cx="615" cy="430" r="21" fill="#F8FAFF" fill-opacity=".9"/>
+  <circle cx="615" cy="430" r="9" fill="#FFFFFF"/>
+  <circle cx="298" cy="314" r="8" fill="#A5F3FC"/>
+  <circle cx="298" cy="314" r="17" stroke="#A5F3FC" stroke-opacity=".35"/>
+  <circle cx="918" cy="565" r="7" fill="#C4B5FD"/>
+  <circle cx="918" cy="565" r="16" stroke="#C4B5FD" stroke-opacity=".35"/>
+  <circle cx="831" cy="233" r="4" fill="#FFFFFF" fill-opacity=".84"/>
+  <circle cx="423" cy="712" r="4" fill="#67E8F9" fill-opacity=".9"/>
+  <path d="M959 312L965 328L981 334L965 340L959 356L953 340L937 334L953 328L959 312Z" fill="#E9D5FF" fill-opacity=".86"/>
+  <path d="M324 570L328 580L338 584L328 588L324 598L320 588L310 584L320 580L324 570Z" fill="#A5F3FC" fill-opacity=".78"/>
+</svg>
