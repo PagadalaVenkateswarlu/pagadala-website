@@ -8,10 +8,13 @@ The site includes [`/privacy`](./app/privacy/page.tsx) and [`/terms`](./app/term
 
 - Server-rendered portfolio with public Supabase projects, roadmap, and document metadata.
 - Dedicated technical deep dives for featured projects, with architecture and technology details.
+- Engineering-principle cards explain the product, AI, integration, agent, security, and forward-deployed thinking behind the work without duplicating project deep dives.
+- The roadmap includes clearly labeled discovery concepts for RAG, MCP, multi-agent workflows, AI evaluation, and FDE delivery.
+- The document vault offers downloadable concept blueprints alongside administrator-published documents.
 - All public GitHub repositories shown with five concise, project-focused overview points; stack/language details are kept out of the explanations.
 - Contact-form project selection includes all available public GitHub repositories and records the selected repository in each inquiry.
 - Public contact details are editable by the administrator from the Contact profile tab; visitors can submit project inquiries with optional company, phone, and business-stage details.
-- Persistent light/dark themes and an accessible page scroll-progress indicator.
+- Persistent light/dark themes with a visual AI systems map, layered theme-aware surfaces, a header-integrated theme switch, and an accessible page scroll-progress indicator.
 - Contact inquiries validated with Zod, database constraints, a per-email rate limit, a submission reference, and optional Resend notifications.
 - Protected admin area for featured projects, roadmap items, documents, inquiries, and the public contact profile.
 - Supabase Storage uploads restricted to PDFs and Markdown up to 10 MB.

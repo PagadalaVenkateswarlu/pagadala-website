@@ -1,8 +1,10 @@
 import {
   ArrowDown,
   ArrowUpRight,
+  BrainCircuit,
   BookOpen,
   Clock3,
+  Compass,
   Code2,
   ExternalLink,
   FileText,
@@ -11,20 +13,22 @@ import {
   Linkedin,
   LockKeyhole,
   Mail,
+  Network,
   Phone,
+  ShieldCheck,
   Star,
-  Stethoscope,
   UserRound,
   Workflow,
 } from "lucide-react";
 import Link from "next/link";
 import { Sidebar } from "@/components/sidebar";
+import { HeroVisual } from "@/components/hero-visual";
 import { SectionHeading } from "@/components/section-heading";
 import { ContactForm } from "@/components/contact-form";
 import { DEFAULT_CONTACT_PROFILE } from "@/lib/contact-profile";
+import { CONCEPT_BLUEPRINTS, ENGINEERING_PRINCIPLES, SAMPLE_ROADMAP_PROJECTS } from "@/lib/portfolio-examples";
 import { getContactProfile, getDocuments, getProjects, getRoadmap } from "@/lib/portfolio-data";
 import { getGithubRepositories } from "@/lib/github";
-import type { Project } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +43,15 @@ function githubRepositoryPath(url: string | null) {
   return match?.[1].replace(/\.git$/i, "").toLowerCase() ?? null;
 }
 
+function roadmapIcon(title: string) {
+  const normalizedTitle = title.toLowerCase();
+  if (normalizedTitle.includes("mcp")) return Network;
+  if (normalizedTitle.includes("multi-agent")) return Workflow;
+  if (normalizedTitle.includes("forward-deployed")) return Compass;
+  if (normalizedTitle.includes("evaluation")) return ShieldCheck;
+  return BrainCircuit;
+}
+
 function DataNotice({ messages }: { messages: (string | null)[] }) {
   const unique = [...new Set(messages.filter((message): message is string => Boolean(message)))];
   if (!unique.length) return null;
@@ -46,56 +59,6 @@ function DataNotice({ messages }: { messages: (string | null)[] }) {
     <div role="status" className="mb-6 rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-4 py-3 text-sm text-amber-200/90">
       Portfolio setup: {unique.join(" ")}
     </div>
-  );
-}
-
-function ProjectCard({ project }: { project: Project }) {
-  return (
-    <article className="card-interactive group p-5 sm:p-6">
-      <Link href={`/projects/${project.slug}`} className="card-link-layer" aria-label={`Read the technical deep dive for ${project.title}`}>
-        <span className="sr-only">Read the technical deep dive for {project.title}</span>
-      </Link>
-      <div className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 bg-blue-500/[0.07] blur-3xl transition group-hover:bg-blue-500/[0.12]" />
-      <div className="card-link-content">
-        <div className="flex items-start justify-between gap-4">
-          <div className="grid h-11 w-11 place-items-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-300">
-            <Stethoscope size={19} />
-          </div>
-          {project.github_url && (
-            <a href={project.github_url} target="_blank" rel="noopener noreferrer" aria-label="Open project source on GitHub" className="rounded-lg p-2 text-slate-500 hover:bg-white/5 hover:text-white">
-              <Github size={17} />
-            </a>
-          )}
-        </div>
-        <div className="mt-5">
-          <h3 className="text-lg font-semibold text-white">{project.title}</h3>
-          <p className="mt-2 text-sm leading-6 text-slate-400">{project.summary}</p>
-          <p className="mt-4 whitespace-pre-line text-sm leading-6 text-slate-300">{project.explanation}</p>
-        </div>
-        {project.architecture.length > 0 && (
-          <div className="mt-5 grid gap-2 sm:grid-cols-2">
-            {project.architecture.map((item) => (
-              <div key={item} className="flex gap-2 rounded-lg bg-white/[0.025] px-3 py-2.5 text-xs leading-5 text-slate-400">
-                <Workflow size={14} className="mt-0.5 shrink-0 text-blue-400" /> {item}
-              </div>
-            ))}
-          </div>
-        )}
-        <div className="mt-5 flex flex-wrap gap-2">
-          {project.tech_stack.map((tech) => (
-            <span key={tech} className="rounded-full border border-line bg-white/[0.025] px-2.5 py-1 text-[11px] text-slate-400">{tech}</span>
-          ))}
-        </div>
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <Link href={`/projects/${project.slug}`} className="inline-flex items-center gap-2 text-sm font-medium text-blue-300 hover:text-blue-200">
-            Read the technical deep dive <ArrowUpRight size={15} />
-          </Link>
-          <Link href={`/?project=${encodeURIComponent(project.id)}#contact`} className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white">
-            Ask Venkat <ArrowUpRight size={14} />
-          </Link>
-        </div>
-      </div>
-    </article>
   );
 }
 
@@ -115,6 +78,11 @@ export default async function HomePage({
   const projects = projectsResult.rows;
   const roadmap = roadmapResult.rows;
   const documents = documentsResult.rows;
+  const roadmapTitles = new Set(roadmap.map((item) => item.title.trim().toLowerCase()));
+  const roadmapWithExamples = [
+    ...roadmap,
+    ...SAMPLE_ROADMAP_PROJECTS.filter((item) => !roadmapTitles.has(item.title.toLowerCase())),
+  ];
   const github = githubResult.repositories;
   const contactProfile = contactProfileResult.profile ?? DEFAULT_CONTACT_PROFILE;
   const requestedProject = typeof query.project === "string" ? query.project : "";
@@ -129,62 +97,88 @@ export default async function HomePage({
   return (
     <div className="min-h-screen">
       <Sidebar />
-      <main className="lg:pl-[264px]">
+      <main className="portfolio-main">
         <div className="relative mx-auto max-w-[1440px] px-5 pb-20 pt-6 sm:px-8 lg:px-12 lg:pt-12">
           <div className="grid-bg pointer-events-none absolute inset-x-0 top-0 h-[540px]" />
           <DataNotice messages={[...supabaseErrors, githubResult.error]} />
 
           <section id="overview" className="relative scroll-mt-24">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-              <span className="flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/[0.07] px-3 py-1.5 text-emerald-300">
-                <LockKeyhole size={12} /> Security-first · HTTPS ready
-              </span>
-              <span className="rounded-full border border-line bg-white/[0.025] px-3 py-1.5">Senior AI FullStack Engineer</span>
-            </div>
-            <div className="mt-8 max-w-4xl">
-              <p className="eyebrow">Portfolio / 2026</p>
-              <h1 className="mt-3 text-4xl font-semibold leading-[1.1] tracking-tight text-white sm:text-6xl">
-                Building useful things<br className="hidden sm:block" /> with <span className="text-blue-400">thoughtful engineering.</span>
-              </h1>
-              <p className="mt-5 max-w-2xl text-base leading-7 text-slate-400 sm:text-lg">
-                Hello, I&apos;m <span className="font-medium text-slate-200">Venkat Pagadala</span> — I design and build reliable software, from healthcare platforms to developer tools. Here&apos;s how I think through the work.
-              </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <a href="#projects" className="button-primary">Explore my work <ArrowDown size={15} /></a>
-                <a href="https://github.com/PagadalaVenkateswarlu" target="_blank" rel="noopener noreferrer" className="button-secondary">
-                  <Github size={16} /> GitHub <ExternalLink size={13} className="text-slate-500" />
-                </a>
+            <div className="hero-layout">
+              <div>
+                <div className="mb-7 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                  <span className="hero-status"><LockKeyhole size={12} /> Security-first · HTTPS ready</span>
+                  <span className="hero-role">Senior AI FullStack Engineer</span>
+                </div>
+                <p className="eyebrow">Portfolio / 2026</p>
+                <h1 className="mt-3 max-w-2xl text-4xl font-semibold leading-[1.1] tracking-tight text-white sm:text-6xl">
+                  Building useful things<br className="hidden sm:block" /> with <span className="hero-title-accent">thoughtful engineering.</span>
+                </h1>
+                <p className="mt-5 max-w-2xl text-base leading-7 text-slate-400 sm:text-lg">
+                  Hello, I&apos;m <span className="font-medium text-slate-200">Venkat Pagadala</span> — I design and build reliable software, from healthcare platforms to developer tools. Here&apos;s how I think through the work.
+                </p>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <a href="#projects" className="button-primary">Explore my work <ArrowDown size={15} /></a>
+                  <a href="https://github.com/PagadalaVenkateswarlu" target="_blank" rel="noopener noreferrer" className="button-secondary">
+                    <Github size={16} /> GitHub <ExternalLink size={13} className="text-slate-500" />
+                  </a>
+                </div>
               </div>
+              <HeroVisual />
             </div>
 
-            <div className="mt-10 grid gap-3 sm:grid-cols-3">
+            <div className="mt-8 grid gap-3 sm:mt-10 sm:grid-cols-3">
               {[
-                { label: "Public repositories", value: github.length, note: "Live from GitHub", icon: Code2, href: "#github" },
-                { label: "Published documents", value: documents.length, note: "In the document vault", icon: FileText, href: "#documents" },
-                { label: "Upcoming builds", value: roadmap.length, note: "On the roadmap", icon: Layers3, href: "#roadmap" },
-              ].map(({ label, value, note, icon: Icon, href }) => (
-                <a key={label} href={href} className="card-interactive flex items-center justify-between p-5">
+                { label: "Public repositories", value: github.length, note: "Live from GitHub", icon: Code2, href: "#github", tone: "blue" },
+                { label: "Published documents", value: documents.length, note: "Plus concept blueprints", icon: FileText, href: "#documents", tone: "violet" },
+                { label: "Roadmap ideas", value: roadmapWithExamples.length, note: "Concepts and published plans", icon: Layers3, href: "#roadmap", tone: "cyan" },
+              ].map(({ label, value, note, icon: Icon, href, tone }) => (
+                <a key={label} href={href} className="card-interactive metric-card flex items-center justify-between p-5">
                   <div>
                     <p className="text-xs text-slate-500">{label}</p>
                     <p className="mt-1 text-3xl font-semibold tracking-tight text-white">{value}</p>
                     <p className="mt-1 text-[11px] text-slate-600">{note}</p>
                   </div>
-                  <span className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-white/[0.03] text-slate-400"><Icon size={18} /></span>
+                  <span className={`metric-icon tone-${tone}`}><Icon size={19} /></span>
                 </a>
               ))}
             </div>
           </section>
 
           <section className="mt-16">
-            <SectionHeading id="projects" eyebrow="Selected work" title="Featured explanations" description="A closer look at the product thinking, system design, and technical decisions behind my work." />
-            {projects.length ? (
-              <div className="grid gap-4 xl:grid-cols-2">{projects.map((project) => <ProjectCard key={project.id} project={project} />)}</div>
-            ) : (
-              <div className="panel flex gap-4 p-6">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-500/10 text-blue-300"><Stethoscope size={18} /></div>
-                <div><h3 className="font-medium text-white">Medicine application</h3><p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400">The healthcare platform project is pre-seeded in <code className="text-slate-300">supabase/schema.sql</code>. Configure Supabase and run the schema to publish its complete architecture notes.</p></div>
+            <SectionHeading
+              id="projects"
+              eyebrow="How I build"
+              title="Featured explanations"
+              description="A practical look at the principles behind reliable product engineering—without repeating project deep dives."
+            />
+            <div className="feature-banner mb-4 flex flex-wrap items-end justify-between gap-5 rounded-2xl border border-line p-5 sm:p-6">
+              <div className="max-w-2xl">
+                <span className="feature-kicker"><span /> Engineering principles</span>
+                <h3 className="mt-3 text-lg font-semibold tracking-tight text-white sm:text-xl">
+                  Thoughtful systems connect people, data, and decisions.
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-slate-400">
+                  From grounded AI to forward-deployed delivery, these are the ideas I use to turn complex needs into useful software.
+                </p>
               </div>
-            )}
+              <div className="flex flex-wrap gap-2">
+                <a href="#roadmap" className="button-primary button-compact">See project concepts <ArrowUpRight size={14} /></a>
+                <a href="#github" className="button-secondary button-compact">Explore GitHub <Github size={14} /></a>
+              </div>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {ENGINEERING_PRINCIPLES.map(({ number, category, title, description, icon: Icon, tone }) => (
+                <article key={number} className={`principle-card tone-${tone} p-5 sm:p-6`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <span className={`principle-icon tone-${tone}`}><Icon size={19} /></span>
+                    <span className="principle-number">{number}</span>
+                  </div>
+                  <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">{category}</p>
+                  <h3 className="mt-2 text-base font-semibold leading-snug text-white">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-400">{description}</p>
+                </article>
+              ))}
+            </div>
           </section>
 
           <section className="mt-16">
@@ -205,7 +199,9 @@ export default async function HomePage({
                       </a>
                       <div className="card-link-content flex flex-1 flex-col">
                         <div className="flex items-start justify-between gap-3">
-                          <h3 className="flex items-center gap-2 text-sm font-medium text-slate-100"><Github size={15} className="shrink-0 text-slate-500" />{repo.name}</h3>
+                          <h3 className="repo-card-title flex items-center gap-2 text-sm font-medium text-slate-100">
+                            <span className="repo-brand-icon"><Github size={15} /></span>{repo.name}
+                          </h3>
                           <a href={repo.html_url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${repo.name} repository on GitHub`} className="rounded-md p-1 text-slate-500 hover:text-blue-300">
                             <ArrowUpRight size={15} />
                           </a>
@@ -246,11 +242,14 @@ export default async function HomePage({
           </section>
 
           <section className="mt-16">
-            <SectionHeading id="roadmap" eyebrow="What's next" title="Upcoming roadmap" description="A transparent look at the experiments and products currently taking shape." />
-            {roadmap.length ? (
+            <SectionHeading id="roadmap" eyebrow="In exploration" title="Upcoming roadmap" description="Early-stage concepts across applied AI, tool integration, multi-agent systems, and forward-deployed engineering." />
+            {roadmapWithExamples.length ? (
               <div className="grid gap-3 md:grid-cols-2">
-                {roadmap.map((item) => (
-                  <article key={item.id} className="card-interactive p-5">
+                {roadmapWithExamples.map((item) => {
+                  const isConceptExample = item.id.startsWith("concept-");
+                  const RoadmapIcon = roadmapIcon(item.title);
+                  return (
+                  <article key={item.id} className="card-interactive flex h-full flex-col p-5">
                     <a
                       href={item.github_url ?? "#contact"}
                       target={item.github_url ? "_blank" : undefined}
@@ -260,40 +259,80 @@ export default async function HomePage({
                     >
                       <span className="sr-only">{item.github_url ? `Open tracking repository for ${item.title}` : `Ask about ${item.title}`}</span>
                     </a>
-                    <div className="card-link-content">
+                    <div className="card-link-content flex flex-1 flex-col">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${item.status === "in_progress" ? "bg-blue-500/10 text-blue-300" : "bg-amber-500/10 text-amber-300"}`}>{item.status === "in_progress" ? "In development" : "Architecture phase"}</span>
+                        <span className={`roadmap-status ${isConceptExample ? "roadmap-status-concept" : item.status === "in_progress" ? "roadmap-status-progress" : "roadmap-status-planned"}`}>
+                          <RoadmapIcon size={13} aria-hidden="true" />
+                          {isConceptExample ? "Concept · discovery" : item.status === "in_progress" ? "In development" : "Planned"}
+                        </span>
                         {item.target_quarter && <span className="flex items-center gap-1.5 text-xs text-slate-500"><Clock3 size={13} />{item.target_quarter}</span>}
                       </div>
                       <h3 className="mt-4 font-medium text-white">{item.title}</h3>
                       <p className="mt-2 text-sm leading-6 text-slate-400">{item.summary}</p>
-                      {item.github_url && <a className="mt-4 inline-flex items-center gap-1.5 text-xs text-blue-300 hover:text-blue-200" href={item.github_url} target="_blank" rel="noopener noreferrer">Tracking repository <ArrowUpRight size={13} /></a>}
+                      {item.github_url && <a className="mt-auto inline-flex items-center gap-1.5 pt-4 text-xs text-blue-300 hover:text-blue-200" href={item.github_url} target="_blank" rel="noopener noreferrer">Tracking repository <ArrowUpRight size={13} /></a>}
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             ) : <div className="panel p-5 text-sm text-slate-500">No upcoming builds have been published yet.</div>}
           </section>
 
           <section className="mt-16">
-            <SectionHeading id="documents" eyebrow="Reference library" title="Document vault" description="Architecture notes and project references available to read or download." />
-            {documents.length ? (
-              <div className="grid gap-3 md:grid-cols-2">
-                {documents.map((document) => {
-                  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-                  const downloadUrl = supabaseUrl
-                    ? `${supabaseUrl}/storage/v1/object/public/documents/${document.storage_path.split("/").map(encodeURIComponent).join("/")}`
-                    : "#";
-                  return (
-                    <a key={document.id} href={downloadUrl} target="_blank" rel="noopener noreferrer" className="card-interactive flex items-center gap-4 p-4">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-white/[0.03] text-blue-300"><BookOpen size={18} /></span>
-                      <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-white">{document.title}</span><span className="mt-1 block truncate text-xs text-slate-500">{document.description || document.file_name}</span><span className="mt-1 block text-[11px] text-slate-600">{formatBytes(document.size_bytes)} · {new Date(document.created_at).toLocaleDateString()}</span></span>
-                      <ArrowUpRight size={16} className="shrink-0 text-slate-600" />
+            <SectionHeading id="documents" eyebrow="Reference library" title="Document vault" description="Practical, downloadable blueprints for the ideas on the roadmap, alongside published project documents." />
+            <div className="space-y-8">
+              <div>
+                <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-white">Concept blueprints</h3>
+                    <p className="mt-1 text-xs text-slate-500">Early design notes to make each proposed build concrete.</p>
+                  </div>
+                  <span className="resource-count">{CONCEPT_BLUEPRINTS.length} guides</span>
+                </div>
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  {CONCEPT_BLUEPRINTS.map(({ title, description, file_name, href, icon: Icon, tone }) => (
+                    <a key={file_name} href={href} download className={`resource-card tone-${tone}`}>
+                      <span className={`principle-icon tone-${tone}`}><Icon size={18} /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-medium text-white">{title}</span>
+                        <span className="mt-1 block text-xs leading-5 text-slate-400">{description}</span>
+                        <span className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-medium text-blue-300">Download blueprint <ArrowDown size={12} /></span>
+                      </span>
                     </a>
-                  );
-                })}
+                  ))}
+                </div>
               </div>
-            ) : <div className="panel p-5 text-sm text-slate-500">Documents published to the vault will be listed here.</div>}
+              <div>
+                <div className="mb-3">
+                  <h3 className="text-sm font-semibold text-white">Published documents</h3>
+                  <p className="mt-1 text-xs text-slate-500">Files shared from the portfolio document library.</p>
+                </div>
+                {documents.length ? (
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {documents.map((document) => {
+                      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+                      const downloadUrl = supabaseUrl
+                        ? `${supabaseUrl}/storage/v1/object/public/documents/${document.storage_path.split("/").map(encodeURIComponent).join("/")}`
+                        : "#";
+                      return (
+                        <a key={document.id} href={downloadUrl} target="_blank" rel="noopener noreferrer" className="card-interactive flex items-center gap-4 p-4">
+                          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-white/[0.03] text-blue-300"><BookOpen size={18} /></span>
+                          <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-white">{document.title}</span><span className="mt-1 block truncate text-xs text-slate-500">{document.description || document.file_name}</span><span className="mt-1 block text-[11px] text-slate-600">{formatBytes(document.size_bytes)} · {new Date(document.created_at).toLocaleDateString()}</span></span>
+                          <ArrowUpRight size={16} className="shrink-0 text-slate-600" />
+                        </a>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="resource-empty panel flex flex-wrap items-center justify-between gap-3 p-4">
+                    <p className="text-sm text-slate-400">Project-specific documents published by the portfolio will appear here.</p>
+                    <Link href="/admin/login" className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-300 hover:text-blue-200">
+                      Admin sign in <ArrowUpRight size={13} />
+                    </Link>
+                  </div>
+                )}
+              </div>
+            </div>
           </section>
 
           <section className="mt-16">

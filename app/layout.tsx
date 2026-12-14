@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { ThemeProvider, ThemeToggle } from "@/components/theme-provider";
+import { ThemeProvider } from "@/components/theme-provider";
 import { ScrollProgress } from "@/components/scroll-progress";
 import "./globals.css";
 
@@ -18,9 +18,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="en" data-theme={theme}>
       <body className="font-sans antialiased">
         <ThemeProvider initialTheme={theme}>
-          <div className="fixed right-4 top-4 z-[60]">
-            <ThemeToggle />
-          </div>
           <ScrollProgress />
           {children}
         </ThemeProvider>
